@@ -8,19 +8,19 @@ public class CallStack {
         this.size = 0;
         this.maxDepth = maxDepth;
     }
-
-    public void push(StackFrame frame) {
-        // puts a frame on top
+    private void addFirst(StackFrame frame) {
         frame.next = this.head;
         this.head = frame;
         this.size += 1;
     }
+    public void push(StackFrame frame) {
+        // puts a frame on top
+        this.addFirst(frame);
+    }
 
     public StackFrame pop() {
         // removes and returns the top frame
-        StackFrame returning = this.head;
-        this.head = this.head.next; this.size -= 1;
-        returning.next = null; return returning;
+        return this.removeAt(0);
     }
 
     public StackFrame peek() {
@@ -69,8 +69,29 @@ public class CallStack {
         return sb.toString();
     }
 
+    private StackFrame removeAt(int index) {
+        if (index < 0 || index > this.size - 1) { return null; }
+        if (index == 0) { 
+            StackFrame ph = head;
+            this.head = this.head.next;
+            this.size -= 1;
+            ph.next = null;
+            return ph;
+        }
+
+        StackFrame prev = this.head; int counter = 0;
+        while (prev.next != null && counter != index - 1) {
+            prev = prev.next;
+            counter += 1;
+        }
+        StackFrame target = this.get(index);
+        prev.next = target.next; target.next = null;
+        this.size -= 1;
+        return target;
+    }
+
     public StackFrame removeBottom() {
         // removes and returns the oldest frame, at the bototm
-        return null;
+        return this.removeAt(this.size - 1);
     }
 }
