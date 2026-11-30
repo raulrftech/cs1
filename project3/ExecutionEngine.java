@@ -71,16 +71,25 @@ public class ExecutionEngine {
                     String[] methodArgs = method.length > 1 ? Arrays.copyOfRange(method, 1, method.length)[0].split("\\s*,\\s*") : new String[] {};
                     for (int j = 0; j < methodArgs.length; j++) { methodArgs[j] = methodArgs[j].trim(); }
                     StackFrame sf = new StackFrame(methodName, methodArgs);
-                    stack.push(sf);
-                    String toTrace = String.format("%s %s", split[0], sf.displayName());
-                    trace.add(toTrace);
-                    break;
+                    try {
+                        stack.push(sf);
+                        String toTrace = String.format("%s %s", split[0], sf.displayName());
+                        trace.add(toTrace);
+                        break;
+                    } catch (StackOverflowException e) { trace.add(String.format("ERROR: %s", e.getMessage())); return trace; }
+                    
                 case "RETURN":
                     String returnVal = split.length > 1 ? split[1].trim() : "";
-                    String popped_displayName = stack.pop().displayName();
-                    String appending = String.format("%s %s %s", split[0], popped_displayName, returnVal.isEmpty() == false ? String.format("=> %s", returnVal) : "").trim();
-                    trace.add(appending);
-                    break;
+                    String popped_displayName;
+                    try {
+                        popped_displayName = stack.pop().displayName();
+                        String appending = String.format("%s %s %s", split[0], popped_displayName, returnVal.isEmpty() == false ? String.format("=> %s", returnVal) : "").trim();
+                        trace.add(appending);
+                        break;
+                    } catch (StackUnderflowException e) {
+                        trace.add(String.format("ERROR: %s",e.getMessage()));
+                        return trace;
+                    }
                 case "PRINT_STACK":
                     trace.add(stack.describe());
                     break;

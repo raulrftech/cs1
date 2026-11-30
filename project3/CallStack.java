@@ -13,19 +13,21 @@ public class CallStack {
         this.head = frame;
         this.size += 1;
     }
-    public void push(StackFrame frame) {
+    public void push(StackFrame frame) throws StackOverflowException {
         // puts a frame on top
-        this.addFirst(frame);
+        if (this.size() + 1 > this.maxDepth) { throw new StackOverflowException("Stack is full"); } else { this.addFirst(frame); }
     }
 
-    public StackFrame pop() {
+    public StackFrame pop() throws StackUnderflowException {
         // removes and returns the top frame
-        return this.removeAt(0);
+        if (this.size() == 0) { throw new StackUnderflowException("Stack is empty"); } else { return this.removeAt(0); }
     }
 
-    public StackFrame peek() {
+    public StackFrame peek() throws StackUnderflowException {
         // returns the top frame without removing it
-        return this.head;
+        if (this.size() == 0) { throw new StackUnderflowException("Stack is empty"); } else {
+            return this.head;
+        }
     }
 
     public boolean isEmpty() {
@@ -90,8 +92,8 @@ public class CallStack {
         return target;
     }
 
-    public StackFrame removeBottom() {
+    public StackFrame removeBottom() throws StackUnderflowException {
         // removes and returns the oldest frame, at the bototm
-        return this.removeAt(this.size - 1);
+        if (this.size() == 0) { throw new StackUnderflowException("Stack is empty");} else { return this.removeAt(this.size - 1); }
     }
 }
