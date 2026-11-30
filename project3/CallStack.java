@@ -13,17 +13,17 @@ public class CallStack {
         this.head = frame;
         this.size += 1;
     }
-    public void push(StackFrame frame) throws StackOverflowException {
+    public void push(StackFrame frame) {
         // puts a frame on top
         if (this.size() + 1 > this.maxDepth) { throw new StackOverflowException("Stack is full"); } else { this.addFirst(frame); }
     }
 
-    public StackFrame pop() throws StackUnderflowException {
+    public StackFrame pop() {
         // removes and returns the top frame
         if (this.size() == 0) { throw new StackUnderflowException("Stack is empty"); } else { return this.removeAt(0); }
     }
 
-    public StackFrame peek() throws StackUnderflowException {
+    public StackFrame peek() {
         // returns the top frame without removing it
         if (this.size() == 0) { throw new StackUnderflowException("Stack is empty"); } else {
             return this.head;

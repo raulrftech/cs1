@@ -52,6 +52,7 @@ public class ExecutionEngine {
         for (int i = 0; i < instructions.size(); i++) {
             String s = instructions.get(i).trim();
             if (s.isEmpty() || s.charAt(0) == '#') { continue; }
+            String ph = s;
             s = s.replaceFirst(" ", "#");
             String[] split = s.split("#");
             //System.out.println(Arrays.toString(split));
@@ -94,7 +95,8 @@ public class ExecutionEngine {
                     trace.add(stack.describe());
                     break;
                 default:
-                    break;
+                    trace.add(String.format("ERROR: Invalid instruction: %s", ph));
+                    return trace;
             }
         }
 
