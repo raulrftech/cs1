@@ -74,10 +74,10 @@ public class ExecutionEngine {
                     String[] methodArgs = method.length > 1 ? Arrays.copyOfRange(method, 1, method.length)[0].split("\\s*,\\s*") : new String[] {};
                     for (int j = 0; j < methodName.length(); j++) {
                         if (methodName.charAt(j) ==  ' ' || methodName.charAt(j) == ',') {
-                            trace.add(String.format("ERROR: INvalid instruction: %s", ph)); break;
+                            trace.add(String.format("ERROR: Invalid instruction: %s", ph)); 
+                            return trace;
                         }
                     }
-
                     for (int j = 0; j < methodArgs.length; j++) { methodArgs[j] = methodArgs[j].trim(); }
                     StackFrame sf = new StackFrame(methodName, methodArgs);
                     try {
