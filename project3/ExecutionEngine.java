@@ -69,7 +69,15 @@ public class ExecutionEngine {
                 case "CALL":
                     String[] method = split[1].trim().split("[()]");
                     String methodName = method[0];
+                    System.out.println(String.format("Method: %s -- Length: %d, Name: %s", Arrays.toString(method), method.length, methodName));
+
                     String[] methodArgs = method.length > 1 ? Arrays.copyOfRange(method, 1, method.length)[0].split("\\s*,\\s*") : new String[] {};
+                    for (int j = 0; j < methodName.length(); j++) {
+                        if (methodName.charAt(j) ==  ' ' || methodName.charAt(j) == ',') {
+                            trace.add(String.format("ERROR: INvalid instruction: %s", ph)); break;
+                        }
+                    }
+
                     for (int j = 0; j < methodArgs.length; j++) { methodArgs[j] = methodArgs[j].trim(); }
                     StackFrame sf = new StackFrame(methodName, methodArgs);
                     try {
