@@ -15,7 +15,7 @@ public class CallStack {
     }
     public void push(StackFrame frame) {
         // puts a frame on top
-        if (this.size() + 1 > this.maxDepth) { throw new StackOverflowException("Stack is full"); } else { this.addFirst(frame); }
+        if (this.size() + 1 > this.maxDepth || frame == null) { throw new StackOverflowException(frame == null ? "Frame is null" : "Stack is full"); } else { this.addFirst(frame); }
     }
 
     public StackFrame pop() {

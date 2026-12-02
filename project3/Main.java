@@ -1,6 +1,9 @@
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+
+import javax.swing.plaf.basic.BasicInternalFrameTitlePane.SystemMenuBar;
 
 public class Main {
     public static final int DEFAULT_STACK_DEPTH = 10;
@@ -36,7 +39,19 @@ public class Main {
 
     private static void runFromFile() {
         // Milestone 5: Read the commands, run the engine, and save the trace.
-        System.err.println("TODO: Implement file mode in Milestone 5.");
+        FileManager fm = new FileManager();
+        ExecutionEngine ee = new ExecutionEngine(DEFAULT_STACK_DEPTH);
+        try {
+            List<String> instructions = fm.readInstructions(Main.INPUT_FILE);
+            List<String> trace = ee.execute(instructions);
+            try {
+                fm.writeOutput(Main.OUTPUT_FILE, trace);
+            } catch (IOException e) {
+                System.out.println(String.format("Could not write execution.txt: %s", e.getMessage()));
+            }
+        } catch (IOException e) {
+            System.out.println(String.format("Read Error: %s", e.getMessage()));
+        }
     }
 
     private static void printTrace(List<String> trace) {

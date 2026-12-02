@@ -60,18 +60,20 @@ public class ExecutionEngine {
             switch (split[0]) {
                 case "SET_OVERFLOW_POLICY":
                     String policy = split[1].trim();
+                    this.purgeOldest = policy.equals("PURGE_OLDEST");
                     trace.add(String.format("OVERFLOW POLICY: %s", policy));
-                    
                     break;
                 case "SET_MAX_STACK_DEPTH":
                     if (split.length < 2) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
-                    split[1] = split[1].trim();
+                    int depth = Integer.parseInt(split[1].trim());
+
+                    this.stack = new CallStack(depth);
+                    trace.add(String.format("MAX STACK DEPTH: %d", depth));
                     break;
                 case "CALL":
                     if (split.length < 2) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
                     String[] method = split[1].trim().split("[()]");
                     String methodName = method[0];
-                    System.out.println(String.format("Method: %s -- Length: %d, Name: %s", Arrays.toString(method), method.length, methodName));
 
                     String[] methodArgs = method.length > 1 ? Arrays.copyOfRange(method, 1, method.length)[0].split("\\s*,\\s*") : new String[] {};
                     for (int j = 0; j < methodName.length(); j++) {
@@ -83,10 +85,18 @@ public class ExecutionEngine {
                     for (int j = 0; j < methodArgs.length; j++) { methodArgs[j] = methodArgs[j].trim(); }
                     StackFrame sf = new StackFrame(methodName, methodArgs);
                     try {
-                        stack.push(sf);
-                        String toTrace = String.format("%s %s", split[0], sf.displayName());
-                        trace.add(toTrace);
-                        break;
+                        if (this.purgeOldest && this.stack.size() == this.stack.capacity()) {
+                            String removingName = this.stack.removeBottom().displayName();
+                            trace.add(String.format("STACK FULL: Purging oldest frame: %s", removingName));
+                            stack.push(sf);
+                            String toTrace = String.format("%s %s", split[0], sf.displayName());
+                            trace.add(toTrace); break;
+                        } else {
+                            stack.push(sf);
+                            String toTrace = String.format("%s %s", split[0], sf.displayName());
+                            trace.add(toTrace);
+                            break;
+                        }
                     } catch (StackOverflowException e) { trace.add(String.format("ERROR: %s", e.getMessage())); return trace; }
                     
                 case "RETURN":
