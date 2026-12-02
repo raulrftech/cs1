@@ -64,9 +64,11 @@ public class ExecutionEngine {
                     
                     break;
                 case "SET_MAX_STACK_DEPTH":
+                    if (split.length < 2) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
                     split[1] = split[1].trim();
                     break;
                 case "CALL":
+                    if (split.length < 2) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
                     String[] method = split[1].trim().split("[()]");
                     String methodName = method[0];
                     System.out.println(String.format("Method: %s -- Length: %d, Name: %s", Arrays.toString(method), method.length, methodName));
