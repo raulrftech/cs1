@@ -44,6 +44,7 @@ public class Main {
         try {
             List<String> instructions = fm.readInstructions(Main.INPUT_FILE);
             List<String> trace = ee.execute(instructions);
+            trace.forEach((s) -> System.out.println(s));
             try {
                 fm.writeOutput(Main.OUTPUT_FILE, trace);
             } catch (IOException e) {

@@ -6,7 +6,7 @@ public class project3 {
         CallStack cs = new CallStack(3);
         StackFrame sf1 = new StackFrame("main", new String[] {});
         ExecutionEngine ee = new ExecutionEngine(2);
-        ArrayList<String> al = new ArrayList<>(); al.add("CALL"); 
+        ArrayList<String> al = new ArrayList<>();  al.add("CALL (5)"); 
         System.out.println(ee.execute(al));
     }
 }

@@ -47,8 +47,7 @@ public class CallStack {
 
     public StackFrame get(int index) {
         // returns the frame at a position, with 0 being the top
-        // TODO: the error message is off by one for non-empty stacks
-        if (index < 0 || index > (size - 1)) { throw new IndexOutOfBoundsException(String.format("The desired index(%d) is out of bounds. There are only %d available indices.", index, this.size - 1 < 0 ? this.size : this.size - 1)); }
+        if (index < 0 || index > (size - 1)) { throw new IndexOutOfBoundsException("Array out of bounds error"); }
         if (index == 0) { return this.head; }
         StackFrame ph = this.head; int counter = 0;
         while (ph.next != null && counter != index) {

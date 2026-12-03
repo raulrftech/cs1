@@ -46,9 +46,6 @@ public class ExecutionEngine {
         // Start with the first part
         // Before the engine decides which command a line is, what does it have to do to each line to get ready?
             // Think about going through the list and cleaning each line, and about which lines dont count at all
-        // TODO: REMMINDER
-            // for each line in the instructions, it needs to be transformed into an array and then the command is the first index of this array
-            // such as RETURN, CALL, PRINT_STACK
         for (int i = 0; i < instructions.size(); i++) {
             String s = instructions.get(i).trim();
             if (s.isEmpty() || s.charAt(0) == '#') { continue; }
@@ -59,20 +56,27 @@ public class ExecutionEngine {
 
             switch (split[0]) {
                 case "SET_OVERFLOW_POLICY":
-                    String policy = split[1].trim();
-                    this.purgeOldest = policy.equals("PURGE_OLDEST");
-                    trace.add(String.format("OVERFLOW POLICY: %s", policy));
-                    break;
-                case "SET_MAX_STACK_DEPTH":
                     if (split.length < 2) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
-                    int depth = Integer.parseInt(split[1].trim());
+                    String policy = split[1].trim(); if (policy.equals("STRICT") || policy.equals("PURGE_OLDEST")) {
+                        this.purgeOldest = policy.equals("PURGE_OLDEST"); 
+                        trace.add(String.format("OVERFLOW POLICY: %s", policy));
+                        break;
+                    } else { trace.add(String.format("ERROR: Invalid Policy: %s", policy)); return trace; }
+                case "SET_MAX_STACK_DEPTH":
+                    if (split.length < 2 || split.length > 2) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
 
-                    this.stack = new CallStack(depth);
-                    trace.add(String.format("MAX STACK DEPTH: %d", depth));
-                    break;
+                    try {
+                        int depth = Integer.parseInt(split[1].trim());
+                        this.stack = new CallStack(depth);
+                        trace.add(String.format("MAX STACK DEPTH: %d", depth));
+                        break;
+                    } catch (Exception e) {
+                        trace.add(String.format("Number format error: %s", e.getMessage())); return trace;
+                    }
                 case "CALL":
                     if (split.length < 2) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
                     String[] method = split[1].trim().split("[()]");
+                    if (method.length < 1 || method[0].isBlank()) { trace.add("Method name is nonexistent, therefore, cannot proceed."); return trace; }
                     String methodName = method[0];
 
                     String[] methodArgs = method.length > 1 ? Arrays.copyOfRange(method, 1, method.length)[0].split("\\s*,\\s*") : new String[] {};
@@ -98,10 +102,11 @@ public class ExecutionEngine {
                             break;
                         }
                     } catch (StackOverflowException e) { trace.add(String.format("ERROR: %s", e.getMessage())); return trace; }
-                    
                 case "RETURN":
-                    String returnVal = split.length > 1 ? split[1].trim() : "";
+                    String[] returnArr = split.length > 1 ? split[1].trim().split("\\h+") : new String[] {};
                     String popped_displayName;
+                    if (returnArr.length > 1) { trace.add("Return Value Token Error: There is more than one token"); return trace; }
+                    String returnVal = returnArr.length > 0 ? returnArr[0] : "";
                     try {
                         popped_displayName = stack.pop().displayName();
                         String appending = String.format("%s %s %s", split[0], popped_displayName, returnVal.isEmpty() == false ? String.format("=> %s", returnVal) : "").trim();
