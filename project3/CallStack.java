@@ -15,12 +15,12 @@ public class CallStack {
     }
     public void push(StackFrame frame) {
         // puts a frame on top
-        if (this.size() + 1 > this.maxDepth || frame == null) { throw new StackOverflowException(frame == null ? "Frame is null" : "Stack is full"); } else { this.addFirst(frame); }
+        if (this.size() + 1 > this.maxDepth || frame == null) { throw new StackOverflowException(String.format("Stack overflow: maximum depth %d reached", this.maxDepth)); } else { this.addFirst(frame); }
     }
 
     public StackFrame pop() {
         // removes and returns the top frame
-        if (this.size() == 0) { throw new StackUnderflowException("Stack is empty"); } else { return this.removeAt(0); }
+        if (this.size() == 0) { throw new StackUnderflowException(String.format("Stack underflow: cannot RETURN from an empty stack")); } else { return this.removeAt(0); }
     }
 
     public StackFrame peek() {

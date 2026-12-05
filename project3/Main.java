@@ -3,8 +3,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-import javax.swing.plaf.basic.BasicInternalFrameTitlePane.SystemMenuBar;
-
 public class Main {
     public static final int DEFAULT_STACK_DEPTH = 10;
     public static final String INPUT_FILE = "commands.txt";
@@ -48,10 +46,17 @@ public class Main {
             try {
                 fm.writeOutput(Main.OUTPUT_FILE, trace);
             } catch (IOException e) {
-                System.out.println(String.format("Could not write execution.txt: %s", e.getMessage()));
+                System.err.println(String.format("Could not write execution.txt: %s", e.getMessage()));
             }
         } catch (IOException e) {
-            System.out.println(String.format("Read Error: %s", e.getMessage()));
+            List<String> list = new ArrayList<>(); list.add(String.format("FILE ERROR: %s", e.getMessage()));
+            try {
+                fm.writeOutput(Main.OUTPUT_FILE, list);
+            } catch (IOException f) {
+                System.err.println(String.format("Could not write execution.txt: %s", f.getMessage()));
+            }
+            
+            System.out.println(list.get(0));
         }
     }
 

@@ -3,8 +3,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.print.attribute.HashAttributeSet;
-
 public class ExecutionEngine {
     // Milestone 1: Uncomment this field after creating CallStack.java.
     private CallStack stack;
@@ -61,7 +59,7 @@ public class ExecutionEngine {
                         this.purgeOldest = policy.equals("PURGE_OLDEST"); 
                         trace.add(String.format("OVERFLOW POLICY: %s", policy));
                         break;
-                    } else { trace.add(String.format("ERROR: Invalid Policy: %s", policy)); return trace; }
+                    } else { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
                 case "SET_MAX_STACK_DEPTH":
                     if (split.length < 2 || split.length > 2) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
 
@@ -71,12 +69,12 @@ public class ExecutionEngine {
                         trace.add(String.format("MAX STACK DEPTH: %d", depth));
                         break;
                     } catch (Exception e) {
-                        trace.add(String.format("Number format error: %s", e.getMessage())); return trace;
+                        trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; 
                     }
                 case "CALL":
                     if (split.length < 2) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
                     String[] method = split[1].trim().split("[()]");
-                    if (method.length < 1 || method[0].isBlank()) { trace.add("Method name is nonexistent, therefore, cannot proceed."); return trace; }
+                    if (method.length < 1 || method[0].isBlank()) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
                     String methodName = method[0];
 
                     String[] methodArgs = method.length > 1 ? Arrays.copyOfRange(method, 1, method.length)[0].split("\\s*,\\s*") : new String[] {};
@@ -105,7 +103,7 @@ public class ExecutionEngine {
                 case "RETURN":
                     String[] returnArr = split.length > 1 ? split[1].trim().split("\\h+") : new String[] {};
                     String popped_displayName;
-                    if (returnArr.length > 1) { trace.add("Return Value Token Error: There is more than one token"); return trace; }
+                    if (returnArr.length > 1) { trace.add(String.format("ERROR: Invalid instruction: %s", ph)); return trace; }
                     String returnVal = returnArr.length > 0 ? returnArr[0] : "";
                     try {
                         popped_displayName = stack.pop().displayName();
